@@ -4,21 +4,28 @@
 <title>Search</title>
 
 <style>
-body,html {
+body, html {
     margin: 0;
     font-family: Arial, sans-serif;
     background: #0b0b0b;
     color: #e8e8e8;
 }
 
-/* TOP BAR */
+/* HEADER */
+.logo {
+    text-align: center;
+    font-size: 40px;
+    margin-top: 40px;
+    color: #e8e8e8;
+}
+
+/* SEARCH BAR */
 .top {
     display: flex;
     justify-content: center;
-    padding: 25px;
+    padding: 20px;
 }
 
-/* SEARCH BOX (Google-style) */
 .searchBox {
     width: 100%;
     max-width: 600px;
@@ -31,10 +38,10 @@ input {
     padding: 14px 16px;
     border-radius: 24px;
     border: 1px solid #333;
-    outline: none;
     background: #151515;
     color: white;
     font-size: 16px;
+    outline: none;
 }
 
 button {
@@ -46,14 +53,13 @@ button {
     cursor: pointer;
 }
 
-/* RESULTS AREA */
+/* RESULTS */
 #results {
     max-width: 700px;
     margin: auto;
     padding: 10px 20px 60px;
 }
 
-/* GOOGLE-LIKE RESULT */
 .result {
     margin-bottom: 22px;
 }
@@ -79,16 +85,6 @@ button {
     color: #bdbdbd;
     line-height: 1.4;
 }
-
-/* TOP SEARCH TITLE */
-.logo {
-    text-align: center;
-    font-size: 38px;
-    margin-top: 40px;
-    margin-bottom: 10px;
-    letter-spacing: 1px;
-    color: #e8e8e8;
-}
 </style>
 
 </head>
@@ -107,22 +103,26 @@ button {
 <div id="results"></div>
 
 <script>
+
 function getQuery() {
     const params = new URLSearchParams(window.location.search);
     return params.get("search");
 }
 
-async function search(custom) {
-    const query = custom || document.getElementById("q").value;
+async function search(customQuery) {
+    const query = customQuery || document.getElementById("q").value;
     if (!query) return;
 
-    // update URL ?search=
+    // update URL
     window.history.pushState({}, "", "?search=" + encodeURIComponent(query));
 
     const results = document.getElementById("results");
     results.innerHTML = "Searching...";
 
-    const api = `https://searx.be/search?q=${encodeURIComponent(query)}&format=json`;
+    // 🌐 CORS PROXY + SearXNG
+    const api = `https://api.allorigins.win/raw?url=${encodeURIComponent(
+        "https://searx.be/search?q=" + encodeURIComponent(query) + "&format=json"
+    )}`;
 
     try {
         const res = await fetch(api);
@@ -150,7 +150,7 @@ async function search(custom) {
         }
 
     } catch (err) {
-        results.innerHTML = "<div class='result'>Search error</div>";
+        results.innerHTML = "<div class='result'>Search failed (CORS or API issue)</div>";
     }
 }
 
@@ -159,12 +159,13 @@ document.getElementById("q").addEventListener("keydown", e => {
     if (e.key === "Enter") search();
 });
 
-/* auto-load ?search= */
+/* Auto-load ?search= */
 const initial = getQuery();
 if (initial) {
     document.getElementById("q").value = initial;
     search(initial);
 }
+
 </script>
 
 </body>
